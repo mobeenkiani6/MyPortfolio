@@ -1,32 +1,33 @@
-import React from 'react';
-import Navbar from './components/Navbar';
+import Nav from './components/Nav';
 import Hero from './components/Hero';
+import Marquee from './components/Marquee';
+import Work from './components/Work';
+import Services from './components/Services';
 import Experience from './components/Experience';
-import Education from './components/Education';
-import Skills from './components/Skills';
-import Projects from './components/Projects';
+import About from './components/About';
 import Contact from './components/Contact';
-import Footer from './components/Footer';
-import ThreeBackground from './components/ThreeBackground';
-import Cursor from './components/Cursor';
+import { Spotlight } from './components/fx';
 
-function App() {
+export default function App() {
   return (
-    <div className="min-h-screen relative overflow-hidden bg-transparent">
-      <Cursor />
-      <ThreeBackground />
-      <div className="relative z-10 w-full">
-        <Navbar />
+    <div className="grain relative">
+      <a
+        href="#work"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[80] focus:rounded-full focus:bg-amber focus:px-4 focus:py-2 focus:text-bg"
+      >
+        Skip to work
+      </a>
+      <Spotlight />
+      <Nav />
+      <main className="relative z-10">
         <Hero />
+        <Marquee />
+        <Work />
+        <Services />
         <Experience />
-        <Education />
-        <Skills />
-        <Projects />
+        <About />
         <Contact />
-        <Footer />
-      </div>
+      </main>
     </div>
   );
 }
-
-export default App;

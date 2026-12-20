@@ -1,83 +1,118 @@
-@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap');
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
+/* Midnight over the Margallas: deep navy, a sunrise amber that carries
+   the brand, and a cool sky blue for data and links. */
+:root {
+  --bg: 10 14 31;
+  --surface: 17 23 46;
+  --raised: 24 32 61;
+  --fg: 238 241 248;
+  --fg-2: 176 185 208;
+  --muted: 125 135 163;
+  --amber: 255 178 36;
+  --sky: 142 162 255;
+  --mint: 94 226 176;
+}
+
 @layer base {
-  html {
-    font-family: 'Outfit', sans-serif;
-    scroll-behavior: smooth;
-    cursor: none; /* Default to none for custom cursor */
-  }
-  body, a, button {
-    cursor: none;
-  }
+  html,
   body {
-    @apply bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-slate-200 antialiased min-h-screen overflow-x-hidden;
+    overflow-x: clip;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 96px;
+    color-scheme: dark;
+  }
+
+  body {
+    @apply bg-bg font-sans text-fg antialiased;
+    font-size: 17px;
+    line-height: 1.6;
+  }
+
+  ::selection {
+    background: rgb(var(--amber));
+    color: rgb(var(--bg));
+  }
+
+  :focus-visible {
+    outline: 2px solid rgb(var(--amber));
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
   }
 }
 
-.glass {
-  @apply bg-white/5 backdrop-blur-xl border border-white/10 shadow-[0_4px_30px_rgba(0,0,0,0.1)];
+@layer components {
+  .page {
+    @apply mx-auto w-full max-w-page px-5 sm:px-8 lg:px-14;
+  }
+
+  .display {
+    @apply font-display font-extrabold leading-[0.92] tracking-[-0.035em];
+  }
+
+  .section-title {
+    @apply font-display text-[clamp(2.6rem,6vw,5.2rem)] font-extrabold leading-[0.95] tracking-[-0.03em];
+  }
+
+  .chip {
+    @apply inline-flex items-center rounded-full border border-line bg-white/[0.03] px-3 py-1 text-[13px] text-fg-2;
+  }
+
+  .btn-primary {
+    @apply inline-flex h-12 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-amber px-6 font-medium text-bg transition-[background-color,transform] duration-200 hover:bg-[#ffc457] active:scale-[0.98];
+  }
+
+  .btn-ghost {
+    @apply inline-flex h-12 items-center justify-center gap-2 whitespace-nowrap rounded-full border border-white/15 px-6 font-medium text-fg transition-[border-color,background-color] duration-200 hover:border-white/40 hover:bg-white/[0.04];
+  }
+
+  .link {
+    text-decoration: underline;
+    text-decoration-color: rgb(255 255 255 / 0.25);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
+    transition: text-decoration-color 160ms, color 160ms;
+  }
+  .link:hover {
+    text-decoration-color: currentColor;
+  }
 }
 
-.glass-card {
-  @apply bg-white/[0.03] backdrop-blur-lg border border-white/10 hover:border-violet-500/50 hover:bg-white/[0.05] shadow-[0_8px_32px_0_rgba(31,38,135,0.07)] transition-all duration-300;
+/* Faint blueprint grid behind the hero */
+.grid-bg {
+  background-image:
+    linear-gradient(rgb(255 255 255 / 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(255 255 255 / 0.035) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(ellipse 80% 70% at 50% 40%, black 30%, transparent 80%);
+  -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 40%, black 30%, transparent 80%);
 }
 
-@keyframes holographic {
-  0% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; }
-  100% { background-position: 0% 50%; }
-}
-
-.shimmer-hover {
-  position: relative;
-  overflow: hidden;
-}
-
-.shimmer-hover::before {
+/* Film grain so flat navy doesn't band */
+.grain::after {
   content: '';
-  position: absolute;
-  top: 0; left: -100%; width: 50%; height: 100%;
-  background: linear-gradient(to right, transparent, rgba(255,255,255,0.2), transparent);
-  transform: skewX(-20deg);
-  transition: .5s;
-}
-
-.shimmer-hover:hover::before {
-  left: 150%;
-}
-
-@keyframes scrollLeft {
-  0% { transform: translateX(0); }
-  100% { transform: translateX(-50%); }
-}
-
-@keyframes scrollRight {
-  0% { transform: translateX(-50%); }
-  100% { transform: translateX(0); }
-}
-
-.animate-scroll-left {
-  animation: scrollLeft 30s linear infinite;
-  display: flex;
-  width: max-content;
-}
-
-.animate-scroll-right {
-  animation: scrollRight 30s linear infinite;
-  display: flex;
-  width: max-content;
-}
-
-.pause-hover:hover .animate-scroll-left,
-.pause-hover:hover .animate-scroll-right {
-  animation-play-state: paused;
-}
-
-.mask-edges {
-  mask-image: linear-gradient(to right, transparent, black 15%, black 85%, transparent);
-  -webkit-mask-image: linear-gradient(to right, transparent, black 15%, black 85%, transparent);
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 60;
+  opacity: 0.05;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }

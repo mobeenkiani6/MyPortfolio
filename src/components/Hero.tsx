@@ -1,148 +1,198 @@
-import React from "react";
-import { motion } from "framer-motion";
-import { Code, Download, Mail, MapPin, Laptop } from "lucide-react";
-import profilePic from "./profile.jpeg";
-import Typewriter from "typewriter-effect";
+import { useId } from 'react';
+import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
+import { ArrowDown, ArrowUpRight, Download } from 'lucide-react';
+import { profile, stats } from '../data';
+import { CountUp, Magnetic } from './fx';
+import portrait from './profile.jpeg';
 
-const Hero = () => {
+const ease = [0.16, 1, 0.3, 1] as const;
+
+function Line({ children, i }: { children: React.ReactNode; i: number }) {
+  const reduce = useReducedMotion();
   return (
-    <section
-      id="home"
-      className="min-h-screen flex items-center justify-center relative overflow-hidden"
+    <span className="block overflow-hidden pb-[0.06em]">
+      <motion.span
+        className="flex flex-wrap items-center gap-x-[0.22em]"
+        initial={reduce ? false : { y: '105%' }}
+        animate={{ y: 0 }}
+        transition={{ duration: 1, delay: 0.15 + i * 0.1, ease }}
+      >
+        {children}
+      </motion.span>
+    </span>
+  );
+}
+
+/** Circular badge with text running around a ring (after React Bits' CircularText). */
+function RingBadge({ className = '' }: { className?: string }) {
+  const reduce = useReducedMotion();
+  const id = `ring-${useId().replace(/:/g, '')}`;
+  const text = 'FULL STACK DEVELOPER ✳ AI ENGINEER ✳ ';
+  return (
+    <a
+      href="#contact"
+      aria-label="Get in touch"
+      className={`group grid h-32 w-32 place-items-center rounded-full bg-amber text-bg shadow-[0_18px_40px_-12px_rgba(255,178,36,0.55)] ${className}`}
     >
-      {/* Animated background elements */}
-      <div className="absolute inset-0 overflow-hidden">
-        <div className="absolute top-20 left-10 w-72 h-72 bg-violet-600/20 rounded-full blur-[100px] animate-blob"></div>
-        <div className="absolute bottom-20 right-10 w-96 h-96 bg-fuchsia-600/20 rounded-full blur-[100px] animate-blob animation-delay-2000"></div>
-        <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-80 h-80 bg-cyan-600/20 rounded-full blur-[100px] animate-blob animation-delay-4000"></div>
+      <motion.svg
+        viewBox="0 0 100 100"
+        aria-hidden="true"
+        className="absolute h-full w-full"
+        animate={reduce ? undefined : { rotate: 360 }}
+        transition={{ duration: 16, repeat: Infinity, ease: 'linear' }}
+      >
+        <defs>
+          <path id={id} d="M50,50 m-37,0 a37,37 0 1,1 74,0 a37,37 0 1,1 -74,0" />
+        </defs>
+        <text className="fill-current font-sans text-[9.4px] font-semibold tracking-[0.12em]">
+          <textPath href={`#${id}`}>{text}</textPath>
+        </text>
+      </motion.svg>
+      <ArrowUpRight
+        size={30}
+        strokeWidth={2.25}
+        aria-hidden="true"
+        className="transition-transform duration-300 group-hover:rotate-45"
+      />
+    </a>
+  );
+}
+
+function Portrait({ className = '' }: { className?: string }) {
+  const reduce = useReducedMotion();
+  return (
+    <motion.div
+      initial={reduce ? false : { y: 40, rotate: 0 }}
+      animate={{ y: 0, rotate: 3 }}
+      transition={{ duration: 1.1, delay: 0.35, ease }}
+      className={`relative ${className}`}
+    >
+      <div className="overflow-hidden rounded-[30px] border border-white/10 bg-surface p-2 shadow-[0_40px_80px_-30px_rgba(0,0,0,0.9)]">
+        <div className="relative overflow-hidden rounded-[24px]">
+          <img
+            src={portrait}
+            alt={`Portrait of ${profile.name}`}
+            className="aspect-[4/5] w-full object-cover object-[50%_22%]"
+          />
+          <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-bg/90 via-bg/50 to-transparent px-5 pb-4 pt-16">
+            <p className="font-display text-[22px] font-extrabold leading-none tracking-[-0.01em]">
+              {profile.shortName}
+            </p>
+            <p className="mt-1 text-[14px] text-fg-2">Full stack and AI engineer</p>
+          </div>
+        </div>
       </div>
+      <RingBadge className="absolute -left-14 -top-10 -rotate-3" />
+    </motion.div>
+  );
+}
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        <div className="grid lg:grid-cols-2 gap-12 items-center">
-          {/* Left side - Text content */}
-          <motion.div
-            initial={{ opacity: 0, x: -50 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.8 }}
-            className="text-center lg:text-left"
+export default function Hero() {
+  const reduce = useReducedMotion();
+  const { scrollY } = useScroll();
+  const glowY = useTransform(scrollY, [0, 800], [0, 160]);
+
+  return (
+    <section id="top" className="relative isolate overflow-hidden pt-32 sm:pt-36">
+      <div aria-hidden="true" className="grid-bg absolute inset-0 -z-10" />
+      <motion.div
+        aria-hidden="true"
+        style={reduce ? undefined : { y: glowY }}
+        className="absolute -right-40 -top-40 -z-10 h-[640px] w-[640px] rounded-full bg-amber/[0.13] blur-[140px]"
+      />
+      <div aria-hidden="true" className="absolute -left-60 top-60 -z-10 h-[520px] w-[520px] rounded-full bg-sky/[0.10] blur-[140px]" />
+
+      <div className="page">
+        <div className="grid items-center gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(260px,320px)] lg:gap-16">
+        <div>
+        <motion.div
+          initial={reduce ? false : { opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.7, ease }}
+          className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[15px] text-fg-2"
+        >
+          <span className="inline-flex items-center gap-2 rounded-full border border-mint/30 bg-mint/10 px-3 py-1 text-mint">
+            <span className="relative flex h-2 w-2">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-mint opacity-60" />
+              <span className="relative inline-flex h-2 w-2 rounded-full bg-mint" />
+            </span>
+            Open to full-time roles and freelance work
+          </span>
+          <span>Islamabad, Pakistan. Onsite or remote</span>
+        </motion.div>
+
+        <h1 className="display mt-8 text-[clamp(3rem,7vw,7.2rem)]">
+          <Line i={0}>I build web apps,</Line>
+          <Line i={1}>POS systems</Line>
+          <Line i={2}>
+            <span>
+              and <span className="text-amber">AI agents</span>
+            </span>
+            <motion.span
+              aria-hidden="true"
+              className="inline-block text-[0.7em] text-amber"
+              animate={reduce ? undefined : { rotate: 360 }}
+              transition={{ duration: 12, repeat: Infinity, ease: 'linear' }}
+            >
+              ✳
+            </motion.span>
+          </Line>
+        </h1>
+        </div>
+        <Portrait className="mx-auto hidden w-full max-w-[320px] lg:block" />
+        </div>
+
+        <div className="mt-10 grid items-end gap-10 lg:grid-cols-[minmax(0,1fr)_auto]">
+          <motion.p
+            initial={reduce ? false : { y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, delay: 0.55, ease }}
+            className="max-w-[54ch] text-[clamp(1.05rem,1.4vw,1.25rem)] leading-relaxed text-fg-2"
           >
-            <motion.h1
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: 0.2 }}
-              className="text-4xl sm:text-5xl lg:text-7xl font-bold mb-6 tracking-tight"
-            >
-              <span className="bg-gradient-to-r from-violet-400 via-fuchsia-400 to-cyan-400 bg-clip-text text-transparent">
-                Muhammad
-              </span>
-              <br />
-              <span className="text-white">Mobeen Zaheer</span>
-            </motion.h1>
+            I'm <span className="text-fg">{profile.name}</span>, a full stack developer who has spent three
+            years shipping React, Next.js and Node products for clients, and most recently built a six-agent
+            event discovery engine with LangGraph at CENTECH NESCOM.
+          </motion.p>
 
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: 0.4 }}
-              className="flex items-center justify-center lg:justify-start gap-3 mb-4 flex-wrap"
-            >
-              <div className="p-2 bg-white/5 rounded-lg backdrop-blur-sm border border-white/10">
-                <Laptop className="text-violet-400" size={24} />
-              </div>
-              <div className="text-lg sm:text-xl lg:text-2xl text-slate-300 font-light flex gap-2">
-                <Typewriter
-                  options={{
-                    strings: ["Full Stack Developer", "Backend Engineer", "Software Engineer"],
-                    autoStart: true,
-                    loop: true,
-                    wrapperClassName: "text-violet-400 font-semibold"
-                  }}
-                />
-              </div>
-            </motion.div>
-
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: 0.6 }}
-              className="flex items-center justify-center lg:justify-start gap-4 mb-8 text-slate-400 flex-wrap text-sm sm:text-base"
-            >
-              <div className="flex items-center gap-2">
-                <MapPin size={16} className="text-violet-400" />
-                <span>Islamabad, Pakistan</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <Mail size={16} className="text-violet-400" />
-                <span className="break-all">zaheerkiani47@gmail.com</span>
-              </div>
-            </motion.div>
-
-            <motion.p
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: 0.8 }}
-              className="text-base sm:text-lg text-slate-300 mb-8 leading-relaxed max-w-lg mx-auto lg:mx-0"
-            >
-              Passionate Full Stack Developer specializing in the MERN stack.
-              Building scalable, responsive, and user-centric web applications
-              that solve real-world problems.
-            </motion.p>
-
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: 1 }}
-              className="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start"
-            >
-              <button
-                onClick={() => document.getElementById('projects')?.scrollIntoView({ behavior: 'smooth' })}
-                className="group bg-gradient-to-r from-violet-600 to-fuchsia-600 text-white px-8 py-4 rounded-full font-semibold hover:shadow-lg hover:shadow-violet-500/25 transition-all duration-300 flex items-center justify-center gap-2"
-              >
-                <Code
-                  size={20}
-                  className="group-hover:rotate-12 transition-transform"
-                />
-                View My Work
-              </button>
-              <a
-                href="/MK-CV.pdf"
-                download
-                className="px-8 py-4 rounded-full font-semibold bg-white/5 border border-white/10 hover:bg-white/10 text-white transition-all duration-300 flex items-center justify-center gap-2 backdrop-blur-sm"
-              >
-                <Download size={20} />
+          <motion.div
+            initial={reduce ? false : { y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, delay: 0.7, ease }}
+            className="flex flex-wrap items-center gap-3"
+          >
+            <Magnetic>
+              <a href="#work" className="btn-primary h-14 px-7 text-[17px]">
+                See my work
+                <ArrowDown size={18} strokeWidth={2} />
+              </a>
+            </Magnetic>
+            <Magnetic>
+              <a href={profile.resume} download className="btn-ghost h-14 px-7 text-[17px]">
+                <Download size={18} strokeWidth={1.75} />
                 Download CV
               </a>
-            </motion.div>
-          </motion.div>
-
-          {/* Right side - Profile image */}
-          <motion.div
-            initial={{ opacity: 0, x: 50 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.8, delay: 0.4 }}
-            className="relative"
-          >
-            <div className="relative w-64 h-64 sm:w-80 sm:h-80 lg:w-96 lg:h-96 mx-auto">
-              <div className="absolute inset-0 bg-gradient-to-tr from-violet-600 to-fuchsia-600 rounded-full blur-3xl opacity-20 animate-pulse"></div>
-              <div className="relative w-full h-full rounded-full p-2 border border-white/10 bg-white/5 backdrop-blur-sm">
-                <img
-                  src={profilePic}
-                  alt="Muhammad Mobeen Zaheer"
-                  className="w-full h-full object-cover rounded-full border-4 border-slate-900 shadow-2xl"
-                />
-              </div>
-
-              {/* Floating Badge */}
-              <div className="absolute -top-4 -right-4 bg-slate-900 p-2 rounded-full border border-white/10">
-                <div className="w-16 h-16 bg-gradient-to-br from-violet-500 to-fuchsia-500 rounded-full flex items-center justify-center animate-bounce shadow-lg shadow-violet-500/25">
-                  <Code size={28} className="text-white" />
-                </div>
-              </div>
-            </div>
+            </Magnetic>
           </motion.div>
         </div>
+
+        <Portrait className="mx-auto mt-16 w-[78%] max-w-[300px] lg:hidden" />
+
+        <dl className="mt-20 grid grid-cols-2 border-t border-line lg:grid-cols-4">
+          {stats.map((s, i) => (
+            <div
+              key={s.label}
+              className={`flex flex-col-reverse py-7 pr-4 ${i % 2 === 1 ? 'pl-5 sm:pl-8' : ''} ${
+                i > 0 ? 'lg:border-l lg:border-line lg:pl-8' : ''
+              } ${i % 2 === 1 ? 'border-l border-line' : ''} ${i >= 2 ? 'border-t border-line lg:border-t-0' : ''}`}
+            >
+              <dt className="mt-1 text-[15px] text-fg-2">{s.label}</dt>
+              <dd className="display text-[clamp(2.6rem,5vw,4rem)] text-fg">
+                <CountUp to={s.value} suffix={s.suffix} />
+              </dd>
+            </div>
+          ))}
+        </dl>
       </div>
     </section>
   );
-};
-
-export default Hero;
+}
