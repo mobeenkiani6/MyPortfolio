@@ -13,8 +13,8 @@ function Line({ children, i }: { children: React.ReactNode; i: number }) {
     <span className="block overflow-hidden pb-[0.06em]">
       <motion.span
         className="flex flex-wrap items-center gap-x-[0.22em]"
-        initial={reduce ? false : { y: '105%' }}
-        animate={{ y: 0 }}
+        initial={reduce ? { opacity: 0 } : { y: '105%' }}
+        animate={{ y: 0, opacity: 1 }}
         transition={{ duration: 1, delay: 0.15 + i * 0.1, ease }}
       >
         {children}
@@ -38,8 +38,8 @@ function RingBadge({ className = '' }: { className?: string }) {
         viewBox="0 0 100 100"
         aria-hidden="true"
         className="absolute h-full w-full"
-        animate={reduce ? undefined : { rotate: 360 }}
-        transition={{ duration: 16, repeat: Infinity, ease: 'linear' }}
+        animate={{ rotate: 360 }}
+        transition={{ duration: reduce ? 40 : 16, repeat: Infinity, ease: 'linear' }}
       >
         <defs>
           <path id={id} d="M50,50 m-37,0 a37,37 0 1,1 74,0 a37,37 0 1,1 -74,0" />
@@ -62,8 +62,8 @@ function Portrait({ className = '' }: { className?: string }) {
   const reduce = useReducedMotion();
   return (
     <motion.div
-      initial={reduce ? false : { y: 40, rotate: 0 }}
-      animate={{ y: 0, rotate: 3 }}
+      initial={reduce ? { opacity: 0, rotate: 3 } : { y: 40, rotate: 0 }}
+      animate={{ y: 0, rotate: 3, opacity: 1 }}
       transition={{ duration: 1.1, delay: 0.35, ease }}
       className={`relative ${className}`}
     >
@@ -93,7 +93,7 @@ export default function Hero() {
   const glowY = useTransform(scrollY, [0, 800], [0, 160]);
 
   return (
-    <section id="top" className="relative isolate overflow-hidden pt-32 sm:pt-36">
+    <section id="top" className="relative isolate overflow-hidden pt-24 sm:pt-36">
       <div aria-hidden="true" className="grid-bg absolute inset-0 -z-10" />
       <motion.div
         aria-hidden="true"
@@ -103,10 +103,10 @@ export default function Hero() {
       <div aria-hidden="true" className="absolute -left-60 top-60 -z-10 h-[520px] w-[520px] rounded-full bg-sky/[0.10] blur-[140px]" />
 
       <div className="page">
-        <div className="grid items-center gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(260px,320px)] lg:gap-16">
+        <div className="grid items-center gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(260px,320px)] lg:gap-16">
         <div>
         <motion.div
-          initial={reduce ? false : { opacity: 0, y: 12 }}
+          initial={reduce ? { opacity: 0 } : { opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.7, ease }}
           className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[15px] text-fg-2"
@@ -121,7 +121,7 @@ export default function Hero() {
           <span>Islamabad, Pakistan. Onsite or remote</span>
         </motion.div>
 
-        <h1 className="display mt-8 text-[clamp(3rem,7vw,7.2rem)]">
+        <h1 className="display mt-5 text-[clamp(2.9rem,7vw,7.2rem)] sm:mt-8">
           <Line i={0}>I build web apps,</Line>
           <Line i={1}>POS systems</Line>
           <Line i={2}>
@@ -131,8 +131,8 @@ export default function Hero() {
             <motion.span
               aria-hidden="true"
               className="inline-block text-[0.7em] text-amber"
-              animate={reduce ? undefined : { rotate: 360 }}
-              transition={{ duration: 12, repeat: Infinity, ease: 'linear' }}
+              animate={{ rotate: 360 }}
+              transition={{ duration: reduce ? 30 : 12, repeat: Infinity, ease: 'linear' }}
             >
               ✳
             </motion.span>
@@ -142,7 +142,7 @@ export default function Hero() {
         <Portrait className="mx-auto hidden w-full max-w-[320px] lg:block" />
         </div>
 
-        <div className="mt-10 grid items-end gap-10 lg:grid-cols-[minmax(0,1fr)_auto]">
+        <div className="mt-6 grid items-end gap-7 sm:mt-10 sm:gap-10 lg:grid-cols-[minmax(0,1fr)_auto]">
           <motion.p
             initial={reduce ? false : { y: 16 }}
             animate={{ opacity: 1, y: 0 }}
@@ -175,9 +175,9 @@ export default function Hero() {
           </motion.div>
         </div>
 
-        <Portrait className="mx-auto mt-16 w-[78%] max-w-[300px] lg:hidden" />
+        <Portrait className="mx-auto mt-14 w-[74%] max-w-[300px] lg:hidden" />
 
-        <dl className="mt-20 grid grid-cols-2 border-t border-line lg:grid-cols-4">
+        <dl className="mt-14 grid sm:mt-20 grid-cols-2 border-t border-line lg:grid-cols-4">
           {stats.map((s, i) => (
             <div
               key={s.label}

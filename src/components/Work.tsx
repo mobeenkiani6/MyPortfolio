@@ -4,6 +4,7 @@ import { ArrowUpRight, Github } from 'lucide-react';
 import { categories, profile, projects, type Project } from '../data';
 import { ProjectCover } from './Covers';
 import { Reveal } from './fx';
+import { useIsDesktop } from './useIsDesktop';
 
 const featured = projects.filter((p) => p.featured);
 const rest = projects.filter((p) => !p.featured);
@@ -38,12 +39,28 @@ function FeaturedCard({
   targetScale: number;
 }) {
   const reduce = useReducedMotion();
+  const desktop = useIsDesktop();
   const scale = useTransform(progress, range, [1, targetScale]);
 
+  // Phones: each card grows and straightens into place as it scrolls up the screen.
+  const ref = useRef<HTMLDivElement>(null);
+  const { scrollYProgress: enter } = useScroll({ target: ref, offset: ['start end', 'start 0.45'] });
+  const mScale = useTransform(enter, [0, 1], [0.88, 1]);
+  const mRotate = useTransform(enter, [0, 1], [i % 2 ? 3 : -3, 0]);
+  const mOpacity = useTransform(enter, [0, 0.5], [0.3, 1]);
+
+  const style = desktop
+    ? reduce
+      ? undefined
+      : { scale, top: `calc(${i * 28}px)` }
+    : reduce
+      ? { opacity: mOpacity }
+      : { scale: mScale, rotate: mRotate, opacity: mOpacity };
+
   return (
-    <div className="lg:sticky lg:top-0 lg:flex lg:h-screen lg:items-center">
+    <div ref={ref} className="lg:sticky lg:top-0 lg:flex lg:h-screen lg:items-center">
       <motion.article
-        style={reduce ? undefined : { scale, top: `calc(${i * 28}px)` }}
+        style={style}
         className="relative w-full origin-top rounded-[32px] border border-line bg-surface p-6 shadow-[0_-20px_60px_-20px_rgba(0,0,0,0.6)] sm:p-9 lg:h-[min(640px,82vh)] lg:p-11"
       >
         <div className="grid h-full gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:gap-12">
@@ -129,7 +146,7 @@ function ProjectCard({ p }: { p: Project }) {
   return (
     <Wrapper
       {...(p.repo ? { href: p.repo, target: '_blank', rel: 'noopener noreferrer' } : {})}
-      className="group flex h-full flex-col overflow-hidden rounded-[24px] border border-line bg-surface transition-[border-color,transform] duration-300 hover:-translate-y-1 hover:border-amber/40"
+      className="group flex h-full flex-col overflow-hidden rounded-[24px] border border-line bg-surface transition-[border-color,transform] duration-300 hover:-translate-y-1 hover:border-amber/40 active:scale-[0.98] active:border-amber/40"
     >
       <div className="relative aspect-[16/10] overflow-hidden border-b border-line bg-[#0d1226]">
         {p.image ? (
@@ -218,10 +235,11 @@ function Archive() {
             <motion.div
               key={p.id}
               layout
-              initial={{ opacity: 0, scale: 0.96 }}
-              animate={{ opacity: 1, scale: 1 }}
+              initial={{ opacity: 0, y: 40, scale: 0.96 }}
+              whileInView={{ opacity: 1, y: 0, scale: 1 }}
+              viewport={{ once: true, margin: '0px 0px -10% 0px' }}
               exit={{ opacity: 0, scale: 0.96 }}
-              transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+              transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
             >
               <ProjectCard p={p} />
             </motion.div>

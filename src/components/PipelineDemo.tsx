@@ -33,11 +33,6 @@ export default function PipelineDemo({ compact = false }: { compact?: boolean })
 
   const run = useCallback(() => {
     window.clearInterval(timer.current);
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduce) {
-      setStep(STEPS.length);
-      return;
-    }
     setStep(0);
     timer.current = window.setInterval(() => {
       setStep((s) => {

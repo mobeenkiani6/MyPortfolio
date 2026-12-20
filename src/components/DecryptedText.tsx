@@ -22,11 +22,6 @@ export default function DecryptedText({ text, active, duration = 600, className 
       setShown('');
       return;
     }
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduce) {
-      setShown(text);
-      return;
-    }
     const start = performance.now();
     let frame = 0;
     const tick = (now: number) => {
