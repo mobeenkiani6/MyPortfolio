@@ -122,12 +122,10 @@ export default function Hero() {
         </motion.div>
 
         <h1 className="display mt-5 text-[clamp(2.9rem,7vw,7.2rem)] sm:mt-8">
-          <Line i={0}>I build web apps,</Line>
-          <Line i={1}>POS systems</Line>
+          <Line i={0}>I build software</Line>
+          <Line i={1}>that grows</Line>
           <Line i={2}>
-            <span>
-              and <span className="text-amber">AI agents</span>
-            </span>
+            <span className="text-amber">your business</span>
             <motion.span
               aria-hidden="true"
               className="inline-block text-[0.7em] text-amber"
@@ -139,7 +137,7 @@ export default function Hero() {
           </Line>
         </h1>
         <p className="mt-4 max-w-[26ch] font-display text-[clamp(1.45rem,2.6vw,2.3rem)] font-bold leading-[1.15] tracking-[-0.02em] text-fg sm:mt-6 sm:max-w-none">
-          <Line i={3}>Software that pays for itself in hours saved and sales won.</Line>
+          <Line i={3}>Web apps, POS systems and AI agents that save hours and win you sales.</Line>
         </p>
         </div>
         <Portrait className="mx-auto hidden w-full max-w-[320px] lg:block" />
