@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform, type MotionValue } from 'framer-motion';
 import { ArrowUpRight, Github } from 'lucide-react';
 import { categories, profile, projects, type Project } from '../data';
@@ -42,24 +42,62 @@ function FeaturedCard({
   const desktop = useIsDesktop();
   const scale = useTransform(progress, range, [1, targetScale]);
 
-  // Phones: each card grows and straightens into place as it scrolls up the screen.
-  const ref = useRef<HTMLDivElement>(null);
-  const { scrollYProgress: enter } = useScroll({ target: ref, offset: ['start end', 'start 0.45'] });
-  const mScale = useTransform(enter, [0, 1], [0.88, 1]);
-  const mRotate = useTransform(enter, [0, 1], [i % 2 ? 3 : -3, 0]);
-  const mOpacity = useTransform(enter, [0, 0.5], [0.3, 1]);
+  // Phones: a card is usually taller than the screen, so it scrolls normally
+  // until its bottom edge reaches the bottom of the screen, then pins there
+  // while the next card slides up over it. Short cards pin under the nav.
+  const article = useRef<HTMLElement>(null);
+  const [pin, setPin] = useState({ top: 0, tall: false });
+  const pinTop = useRef(0);
+  pinTop.current = pin.top;
 
-  const style = desktop
-    ? reduce
-      ? undefined
-      : { scale, top: `calc(${i * 28}px)` }
-    : reduce
-      ? { opacity: mOpacity }
-      : { scale: mScale, rotate: mRotate, opacity: mOpacity };
+  // How far the next card has slid over this one: 0 = not yet, 1 = fully covered.
+  // Read from the live layout on every scroll so images loading above can't skew it.
+  const { scrollY } = useScroll();
+  const covered = useTransform(scrollY, (y) => {
+    const wrap = article.current?.parentElement;
+    const list = wrap?.parentElement;
+    const next = wrap?.nextElementSibling as HTMLElement | null | undefined;
+    if (!wrap || !list || !next) return 0;
+    let abs = list.getBoundingClientRect().top + y;
+    for (let c = list.firstElementChild as HTMLElement | null; c && c !== wrap; c = c.nextElementSibling as HTMLElement | null) {
+      abs += c.offsetHeight + parseFloat(getComputedStyle(c.nextElementSibling as Element).marginTop);
+    }
+    const gap = parseFloat(getComputedStyle(next).marginTop);
+    const end = abs + wrap.offsetHeight + gap - pinTop.current;
+    const start = Math.max(abs - pinTop.current, abs + wrap.offsetHeight + gap - window.innerHeight);
+    return Math.min(1, Math.max(0, (y - start) / Math.max(1, end - start)));
+  });
+  const mScale = useTransform(covered, [0, 1], [1, 0.9]);
+  const dim = useTransform(covered, [0, 1], [0, 0.55]);
+  useEffect(() => {
+    const el = article.current;
+    if (desktop || !el) return;
+    const measure = () => {
+      const under = 84 + i * 12;
+      const h = el.offsetHeight;
+      const vh = window.innerHeight;
+      setPin(h + under + 12 <= vh ? { top: under, tall: false } : { top: vh - h - 12, tall: true });
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    window.addEventListener('resize', measure);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener('resize', measure);
+    };
+  }, [desktop, i]);
+
+  const style = reduce
+    ? undefined
+    : desktop
+      ? { scale, top: `calc(${i * 28}px)` }
+      : { scale: mScale, transformOrigin: pin.tall ? 'center bottom' : 'center top' };
 
   return (
-    <div ref={ref} className="lg:sticky lg:top-0 lg:flex lg:h-screen lg:items-center">
+    <div style={desktop ? undefined : { top: pin.top }} className="sticky lg:top-0 lg:flex lg:h-screen lg:items-center">
       <motion.article
+        ref={article}
         style={style}
         className="relative w-full origin-top rounded-[32px] border border-line bg-surface p-6 shadow-[0_-20px_60px_-20px_rgba(0,0,0,0.6)] sm:p-9 lg:h-[min(640px,82vh)] lg:p-11"
       >
@@ -115,6 +153,13 @@ function FeaturedCard({
             )}
           </div>
         </div>
+        {!desktop && !reduce && (
+          <motion.div
+            aria-hidden="true"
+            style={{ opacity: dim }}
+            className="pointer-events-none absolute inset-0 rounded-[32px] bg-bg"
+          />
+        )}
       </motion.article>
     </div>
   );
